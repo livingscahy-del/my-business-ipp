@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#0f5c47"/>
+<title>RONO FINANCIAL — Compliance & Audit Suite</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{
+  --p:#0f5c47;--p2:#1d9e75;--pl:#e1f5ee;--p3:#085041;
+  --r:#d85a30;--rl:#faece7;--r2:#993c1d;
+  --a:#ba7517;--al:#faeeda;
+  --b:#185fa5;--bl:#e6f1fb;
+  --g0:#ffffff;--g1:#f8f7f4;--g2:#f1efe8;--g3:#d3d1c7;
+  --g4:#888780;--g5:#444441;--g6:#1a1a18;
+  --rad:12px;--rads:8px;
+  --sh:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--g1);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;color:var(--g6);font-size:15px}
+
+/* SECURITY SCREEN */
+#lock-screen { position:fixed; inset:0; background:#085041; z-index:9999; display:flex; align-items:center; justify-content:center; }
+.lock-card { background:white; padding:40px; border-radius:15px; width:90%; max-width:350px; text-align:center; box-shadow:0 10px 25px rgba(0,0,0,0.5); }
+
+/* Layout */
+.shell{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:220px;background:var(--p3);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;border-right:4px solid var(--p2)}
+.sidebar-logo{padding:1.25rem 1rem;border-bottom:1px solid rgba(255,255,255,.1)}
+.sidebar-logo-name{font-size:14px;font-weight:900;color:#fff;letter-spacing:0.05em;text-transform:uppercase}
+.sidebar-logo-sub{font-size:9px;color:rgba(255,255,255,.5);margin-top:2px;letter-spacing:1px}
+.sidebar-nav{flex:1;padding:.5rem 0}
+.snav-btn{display:flex;align-items:center;gap:10px;width:100%;padding:12px 1rem;background:none;border:none;color:rgba(255,255,255,.65);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;text-align:left}
+.snav-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+.snav-btn.active{background:rgba(255,255,255,.15);color:#fff;font-weight:600;border-left:4px solid var(--p2)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:var(--g0);border-bottom:1px solid var(--g2);padding:.75rem 1.25rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar-title{font-size:15px;font-weight:700;color:var(--g6);text-transform:uppercase}
+.content{flex:1;overflow-y:auto;padding:1.25rem}
+
+/* Cards */
+.card{background:var(--g0);border-radius:var(--rad);box-shadow:var(--sh);padding:1.25rem;margin-bottom:1rem;border:1px solid var(--g2)}
+.card-title{font-size:11px;font-weight:800;color:var(--g4);text-transform:uppercase;letter-spacing:.05em;margin-bottom:1rem}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mc{background:var(--g2);border-radius:var(--rads);padding:12px 14px}
+.mc-label{font-size:10px;font-weight:700;color:var(--g4);text-transform:uppercase;margin-bottom:4px}
+.mc-val{font-size:18px;font-weight:900}
+@media(max-width:640px){ .sidebar{display:none} .mob-nav{display:block} .grid4{grid-template-columns:1fr 1fr} }
+.mob-nav{display:none;background:var(--p3);position:fixed;bottom:0;left:0;right:0;z-index:200}
+.mob-nav-inner{display:flex;justify-content:space-around;padding:8px}
+.mnav-btn{background:none;border:none;color:rgba(255,255,255,0.6);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.mnav-btn.active{color:white}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;padding:8px;background:var(--g1);border-bottom:2px solid var(--g2);font-size:10px;text-transform:uppercase;color:var(--g4)}
+.tbl td{padding:10px;border-bottom:1px solid var(--g2)}
+input, select, textarea { width:100%; padding:10px; border:1.5px solid var(--g3); border-radius:var(--rads); margin-top:5px; }
+.green{color:var(--p2)}.red{color:var(--r)}.blue{color:var(--b)}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--g6);color:#fff;padding:9px 18px;border-radius:20px;font-size:12px;font-weight:600;z-index:9999;transition:0.2s;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div id="lock-screen">
+  <div class="lock-card">
+    <h2 style="margin:0; font-size:18px; color:#333;">RONO FINANCIAL</h2>
+    <p style="font-size:9px; color:#888; margin-bottom:20px; letter-spacing:2px; font-weight:800;">COMPLIANCE & AUDIT SUITE</p>
+    <input type="password" id="pass-input" placeholder="LICENSE KEY" style="text-align:center; font-size:16px; letter-spacing:4px;">
+    <button onclick="unlock()" style="width:100%; background:#0f5c47; color:white; border:none; padding:12px; border-radius:8px; margin-top:15px; font-weight:bold; cursor:pointer; text-transform:uppercase; font-size:12px;">Unlock System</button>
+    <p id="fail-msg" style="color:red; font-size:11px; margin-top:15px; display:none; font-weight:bold;">ACCESS DENIED: INVALID KEY</p>
+  </div>
+</div>
+
+<div class="shell">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-name">RONO FINANCIAL</div>
+      <div class="sidebar-logo-sub">COMPLIANCE & AUDIT SUITE</div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="snav-btn active" onclick="go('dash',this)">🏠 Dashboard</button>
+      <button class="snav-btn" onclick="go('cash',this)">💰 Cashflow Ledger</button>
+      <button class="snav-btn" onclick="go('pl',this)">📊 Profit & Loss</button>
+      <button class="snav-btn" onclick="go('inv',this)">📦 Inventory Audit</button>
+      <button class="snav-btn" onclick="go('pay',this)">👥 Payroll Management</button>
+      <button class="snav-btn" onclick="go('bal',this)">⚖️ Balance Sheet</button>
+      <button class="snav-btn" onclick="go('tax',this)">🧾 Tax Center</button>
+      <button class="snav-btn" onclick="go('report',this)">📈 Business Reports</button>
+      <button onclick="lockSystem()" class="snav-btn" style="margin-top:20px; color:var(--r)">🔒 Lock System</button>
+    </nav>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="tab-title">Dashboard</div>
+      <div style="font-size:10px; font-weight:900; color:var(--p2); background:var(--pl); padding:4px 8px; border-radius:4px;">KES • 2026 AUDIT MODE</div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<nav class="mob-nav">
+  <div class="mob-nav-inner">
+    <button class="mnav-btn active" onclick="go('dash',this)">🏠<span>Home</span></button>
+    <button class="mnav-btn" onclick="go('cash',this)">💰<span>Cash</span></button>
+    <button class="mnav-btn" onclick="go('inv',this)">📦<span>Stock</span></button>
+    <button class="mnav-btn" onclick="go('report',this)">📈<span>Report</span></button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// --- SECURITY SETTINGS ---
+const SECRET_KEY = "Ngash2026";
+
+function unlock() {
+  const input = document.getElementById('pass-input').value;
+  if (input === SECRET_KEY) {
+    document.getElementById('lock-screen').style.display = 'none';
+    sessionStorage.setItem('app_unlocked', 'true');
+    render();
+  } else {
+    document.getElementById('fail-msg').style.display = 'block';
+  }
+}
+
+function lockSystem() {
+  sessionStorage.removeItem('app_unlocked');
+  location.reload();
+}
+
+// --- DATA STATE ---
+let S = JSON.parse(localStorage.getItem('rono_full_audit_db')) || {
+  txs: [], inv: [], assets: [], liabilities: [], bizName: "Rono Financials"
+};
+
+function save() { localStorage.setItem('rono_full_audit_db', JSON.stringify(S)); }
+
+function toast(m) {
+  const t = document.getElementById('toast');
+  t.textContent = m; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2000);
+}
+
+let currentTab = 'dash';
+function go(tab, btn) {
+  currentTab = tab;
+  document.querySelectorAll('.snav-btn, .mnav-btn').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.getElementById('tab-title').innerText = tab.toUpperCase();
+  render();
+}
+
+function render() {
+  const c = document.getElementById('content');
+  if (currentTab === 'dash') renderDash(c);
+  if (currentTab === 'cash') renderCash(c);
+  if (currentTab === 'pl') renderPL(c);
+  if (currentTab === 'inv') renderInv(c);
+  if (currentTab === 'pay') renderPay(c);
+  if (currentTab === 'bal') renderBal(c);
+  if (currentTab === 'tax') renderTax(c);
+  if (currentTab === 'report') renderReport(c);
+}
+
+// --- MODULES ---
+
+function renderDash(el) {
+  const rev = S.txs.filter(t=>t.type==='inc').reduce((a,b)=>a+b.amt,0);
+  const exp = S.txs.filter(t=>t.type==='exp').reduce((a,b)=>a+b.amt,0);
+  el.innerHTML = `
+    <div class="grid4">
+      <div class="mc"><div class="mc-label">Net Position</div><div class="mc-val ${rev-exp>=0?'green':'red'}">KES ${(rev-exp).toLocaleString()}</div></div>
+      <div class="mc"><div class="mc-label">Cash In</div><div class="mc-val green">${rev.toLocaleString()}</div></div>
+      <div class="mc"><div class="mc-label">Cash Out</div><div class="mc-val red">${exp.toLocaleString()}</div></div>
+      <div class="mc"><div class="mc-label">Inventory</div><div class="mc-val blue">${S.inv.length} Items</div></div>
+    </div>
+  `;
+}
+
+function renderCash(el) {
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-title">New Entry</div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <input type="text" id="t-name" placeholder="Account Name">
+        <select id="t-type"><option value="inc">Income</option><option value="exp">Expense</option></select>
+        <textarea id="t-desc" placeholder="Audit Narration/Particulars" class="md:col-span-2"></textarea>
+        <input type="number" id="t-amt" placeholder="Amount (KES)">
+        <button onclick="addTx()" style="background:var(--p); color:white; font-weight:bold; border-radius:8px;">Post Entry</button>
+      </div>
+    </div>
+    <div class="card p-0"><table class="tbl"><thead><tr><th>Date</th><th>Account</th><th>Details</th><th>Amt</th></tr></thead>
+    <tbody>${S.txs.map(t=>`<tr><td>${t.date}</td><td>${t.name}</td><td>${t.desc}</td><td class="${t.type==='inc'?'green':'red'}">${t.amt.toLocaleString()}</td></tr>`).reverse().join('')}</tbody></table></div>
+  `;
+}
+function addTx(){
+  const amt=parseFloat(document.getElementById('t-amt').value);
+  const name=document.getElementById('t-name').value;
+  if(amt && name){ S.txs.push({date:new Date().toLocaleDateString(), name, desc:document.getElementById('t-desc').value, amt, type:document.getElementById('t-type').value}); save(); render(); toast("Recorded"); }
+}
+
+function renderPL(el) {
+  const rev = S.txs.filter(t=>t.type==='inc').reduce((a,b)=>a+b.amt,0);
+  const exp = S.txs.filter(t=>t.type==='exp').reduce((a,b)=>a+b.amt,0);
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-title">Profit & Loss Summary</div>
+      <div class="flex justify-between border-b py-2"><span>Total Revenue</span><span class="green">${rev.toLocaleString()}</span></div>
+      <div class="flex justify-between border-b py-2"><span>Total Expenses</span><span class="red">(${exp.toLocaleString()})</span></div>
+      <div class="flex justify-between py-4 font-black text-lg"><span>Net Profit</span><span>KES ${(rev-exp).toLocaleString()}</span></div>
+    </div>
+  `;
+}
+
+function renderInv(el) {
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-title">Add Stock</div>
+      <div class="grid grid-cols-2 gap-3">
+        <input type="text" id="i-name" placeholder="Item Name">
+        <input type="number" id="i-cost" placeholder="Cost Price">
+        <input type="number" id="i-qty" placeholder="Qty">
+        <button onclick="addInv()" class="bg-slate-800 text-white font-bold rounded">Add</button>
+      </div>
+    </div>
+    <div class="card p-0"><table class="tbl"><thead><tr><th>Item</th><th>Cost</th><th>Qty</th><th>Value</th></tr></thead>
+    <tbody>${S.inv.map(i=>`<tr><td>${i.name}</td><td>${i.cost}</td><td>${i.qty}</td><td>${(i.cost*i.qty).toLocaleString()}</td></tr>`).join('')}</tbody></table></div>
+  `;
+}
+function addInv(){
+  const n=document.getElementById('i-name').value;
+  const c=parseFloat(document.getElementById('i-cost').value);
+  const q=parseInt(document.getElementById('i-qty').value);
+  if(n && c){ S.inv.push({name:n, cost:c, qty:q}); save(); render(); }
+}
+
+function renderPay(el) {
+  el.innerHTML = `<div class="card"><div class="card-title">Payroll Center</div><input type="number" id="p-gross" placeholder="Gross Pay" oninput="calcPay()"><div id="p-res" class="mt-4 font-mono text-sm"></div></div>`;
+}
+
+function renderBal(el) {
+  const assets = S.assets.reduce((a,b)=>a+b.val,0);
+  const liab = S.liabilities.reduce((a,b)=>a+b.val,0);
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-title">Financial Position</div>
+      <div class="flex justify-between"><span>Assets:</span><span>${assets.toLocaleString()}</span></div>
+      <div class="flex justify-between"><span>Liabilities:</span><span>${liab.toLocaleString()}</span></div>
+      <div class="flex justify-between font-bold bg-emerald-50 p-2 mt-2"><span>EQUITY:</span><span>${(assets-liab).toLocaleString()}</span></div>
+    </div>
+  `;
+}
+
+function renderTax(el) {
+  el.innerHTML = `<div class="card"><div class="card-title">VAT Calculator</div><input type="number" oninput="this.nextElementSibling.innerText='VAT: '+(this.value*0.16).toLocaleString()" placeholder="Amount"><p class="mt-2 text-sm font-bold"></p></div>`;
+}
+
+function renderReport(el) {
+  const rev = S.txs.filter(t=>t.type==='inc').reduce((a,b)=>a+b.amt,0);
+  const exp = S.txs.filter(t=>t.type==='exp').reduce((a,b)=>a+b.amt,0);
+  const stock = S.inv.reduce((a,b)=>a+(b.cost*b.qty),0);
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-title">Full Business Analytics</div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 bg-slate-50 rounded">
+          <p class="text-[10px] font-bold text-gray-400">LIQUIDITY RATIO</p>
+          <p class="text-xl font-black">${rev > exp ? 'Stable' : 'Risk'}</p>
+        </div>
+        <div class="p-4 bg-slate-50 rounded">
+          <p class="text-[10px] font-bold text-gray-400">STOCK TURNOVER</p>
+          <p class="text-xl font-black">KES ${stock.toLocaleString()}</p>
+        </div>
+      </div>
+      <button onclick="window.print()" class="w-full mt-6 bg-slate-900 text-white py-3 rounded font-bold uppercase text-xs">Print Audit Report</button>
+    </div>
+  `;
+}
+
+// --- BOOT ---
+window.onload = () => {
+  if (sessionStorage.getItem('app_unlocked') === 'true') {
+    document.getElementById('lock-screen').style.display = 'none';
+  }
+  render();
+};
+</script>
+</body>
+</html>
